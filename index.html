@@ -1,0 +1,1387 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>රියදුරු ගිණුම් පොත - PickMe & Uber</title>
+    <!-- Tailwind CSS -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F172A'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23F59E0B'/%3E%3Cpath d='M32 58h36l-6-18H38l-6 18zm6 7a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm24 0a5 5 0 1 0 0-10 5 5 0 0 0 0 10z' fill='%230F172A'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F172A'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23F59E0B'/%3E%3Cpath d='M32 58h36l-6-18H38l-6 18zm6 7a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm24 0a5 5 0 1 0 0-10 5 5 0 0 0 0 10z' fill='%230F172A'/%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Sinhala & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for crisp mobile icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Sinhala"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pickme: '#F59E0B',
+                        pickmeDark: '#D97706',
+                        uber: '#111827',
+                        uberAccent: '#10B981',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & touch improvements */
+        body {
+            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.5);
+        }
+        .dark input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.8);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200 select-none">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-600 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-car-side text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white">රියදුරු ගිණුම් පොත</h1>
+                    <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">PickMe & Uber ආදායම් / වියදම්</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleTheme()" aria-label="තේමාව මාරු කරන්න" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95 transition">
+                    <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+                </button>
+                <!-- Data / Settings Menu Button -->
+                <button onclick="openSettingsModal()" aria-label="දත්ත සහ සැකසුම්" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95 transition">
+                    <i class="fa-solid fa-gear text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-[90%] max-w-sm">
+        <div id="toast-content" class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-msg">සාර්ථකව සටහන් විය!</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: DASHBOARD / සාරාංශය                 -->
+        <!-- ========================================== -->
+        <section id="tab-dashboard" class="space-y-4 animate-fade-in">
+            
+            <!-- Period Filter Tabs & Reference Date -->
+            <div class="bg-white dark:bg-slate-900 p-2 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-2">
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+                    <button onclick="setDashboardPeriod('daily')" id="period-daily" class="period-btn py-2 px-3 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
+                        දෛනික
+                    </button>
+                    <button onclick="setDashboardPeriod('weekly')" id="period-weekly" class="period-btn py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400">
+                        සතිපතා
+                    </button>
+                    <button onclick="setDashboardPeriod('monthly')" id="period-monthly" class="period-btn py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400">
+                        මාසික
+                    </button>
+                </div>
+                
+                <div class="flex items-center justify-between px-2 pt-1">
+                    <span id="period-label" class="text-xs font-semibold text-slate-500 dark:text-slate-400">අද දිනය:</span>
+                    <input type="date" id="dashboard-date" onchange="renderDashboard()" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 border-0 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+            </div>
+
+            <!-- Net Profit Hero Card -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-emerald-950 dark:via-slate-900 dark:to-slate-900 p-5 text-white shadow-lg border border-slate-700/50">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-medium text-slate-300 uppercase tracking-wider">ශුද්ධ ලාභය (Net Profit)</p>
+                        <h2 id="stat-profit" class="text-3xl font-extrabold mt-1 tracking-tight text-emerald-400">රු. 0.00</h2>
+                    </div>
+                    <span id="profit-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        ලාභදායීයි
+                    </span>
+                </div>
+
+                <!-- Income vs Expenses Mini Split -->
+                <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+                    <div>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>මුළු ආදායම</span>
+                        </div>
+                        <p id="stat-income" class="text-base font-bold text-white mt-0.5">රු. 0</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-300">
+                            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                            <span>මුළු වියදම</span>
+                        </div>
+                        <p id="stat-expense" class="text-base font-bold text-rose-300 mt-0.5">රු. 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics Grid: Kilometers, Hires, Fuel, Maintenance -->
+            <div class="grid grid-cols-2 gap-3">
+                <!-- Total KM -->
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">මුළු දුර (කි.මී.)</span>
+                        <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                            <i class="fa-solid fa-road text-sm"></i>
+                        </div>
+                    </div>
+                    <p id="stat-km" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">0.0 <span class="text-xs font-medium text-slate-400">km</span></p>
+                </div>
+
+                <!-- Total Hires -->
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">දුවපු හයර් ගණන</span>
+                        <div class="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                            <i class="fa-solid fa-taxi text-sm"></i>
+                        </div>
+                    </div>
+                    <p id="stat-hires" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">0 <span class="text-xs font-medium text-slate-400">හයර්</span></p>
+                </div>
+
+                <!-- Fuel Expense -->
+                <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-gas-pump"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">ඉන්ධන වියදම</span>
+                    </div>
+                    <p id="stat-fuel" class="text-base font-bold text-slate-900 dark:text-white mt-1.5">රු. 0</p>
+                    <p id="stat-liters" class="text-[11px] text-slate-400 mt-0.5">ලීටර් 0.0</p>
+                </div>
+
+                <!-- Maintenance Expense -->
+                <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-wrench"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">නඩත්තු වියදම</span>
+                    </div>
+                    <p id="stat-maint" class="text-base font-bold text-slate-900 dark:text-white mt-1.5">රු. 0</p>
+                    <p id="stat-maint-count" class="text-[11px] text-slate-400 mt-0.5">වාර 0</p>
+                </div>
+            </div>
+
+            <!-- Platform Breakdown (PickMe vs Uber) -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">සේවා අනුව ආදායම (PickMe / Uber)</h3>
+                <div class="space-y-3">
+                    <!-- PickMe -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> PickMe (<span id="pickme-count">0</span>)
+                            </span>
+                            <span id="pickme-income" class="text-slate-900 dark:text-white">රු. 0</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="pickme-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Uber -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Uber (<span id="uber-count">0</span>)
+                            </span>
+                            <span id="uber-income" class="text-slate-900 dark:text-white">රු. 0</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="uber-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions Feed -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">මෑත සටහන් (Transactions)</h3>
+                    <span id="recent-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                </div>
+                <div id="recent-transactions-list" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- TAB 2: RIDES / හයර් සහ ආදායම්               -->
+        <!-- ========================================== -->
+        <section id="tab-rides" class="hidden space-y-4 animate-fade-in">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-emerald-500"></i> නව හයර් එකක් එක් කරන්න
+                </h2>
+
+                <form id="ride-form" onsubmit="addRide(event)" class="space-y-3.5">
+                    <!-- Date -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">දිනය</label>
+                        <input type="date" id="ride-date" required onchange="renderRidesList()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <!-- Platform Toggle Buttons -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">සේවාව තෝරන්න</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="selectRidePlatform('PickMe')" id="btn-platform-pickme" class="py-3 px-4 rounded-xl font-extrabold text-sm border-2 border-amber-500 bg-amber-500 text-slate-950 shadow-sm flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-check-circle"></i> PickMe
+                            </button>
+                            <button type="button" onclick="selectRidePlatform('Uber')" id="btn-platform-uber" class="py-3 px-4 rounded-xl font-extrabold text-sm border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2 transition">
+                                <i class="fa-regular fa-circle"></i> Uber
+                            </button>
+                        </div>
+                        <input type="hidden" id="ride-platform" value="PickMe">
+                    </div>
+
+                    <!-- Fare Amount -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">හයර් එකේ ආදායම (රු.)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">රු.</span>
+                            <input type="number" id="ride-amount" step="0.01" min="1" required placeholder="උදා: 650" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-11 pr-4 py-3 text-lg font-extrabold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Optional Note -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">සටහනක් (අවශ්‍ය නම් පමණි)</label>
+                        <input type="text" id="ride-note" placeholder="උදා: කොටුව - නුගේගොඩ / Cash" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> හයර් එක සටහන් කරන්න
+                    </button>
+                </form>
+            </div>
+
+            <!-- Selected Date Rides Summary & List -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">තෝරාගත් දිනයේ හයර්</h3>
+                        <p id="rides-list-summary" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">හයර් 0 • මුළු ආදායම: රු. 0</p>
+                    </div>
+                </div>
+                <div id="rides-list-container" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- TAB 3: ODOMETER / මීටරය සහ කි.මී.          -->
+        <!-- ========================================== -->
+        <section id="tab-meter" class="hidden space-y-4 animate-fade-in">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-gauge-high text-blue-500"></i> දෛනික මීටර කියවීම
+                </h2>
+
+                <form id="meter-form" onsubmit="addMeterLog(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">දිනය</label>
+                        <input type="date" id="meter-date" required onchange="prefillStartOdometer()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">ආරම්භක මීටරය (km)</label>
+                            <input type="number" id="meter-start" step="0.1" min="0" required oninput="calculateLiveKm()" placeholder="උදා: 45210" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-base font-extrabold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">අවසාන මීටරය (km)</label>
+                            <input type="number" id="meter-end" step="0.1" min="0" required oninput="calculateLiveKm()" placeholder="උදා: 45335" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-base font-extrabold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Live Distance Preview Banner -->
+                    <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-2xl p-3.5 flex items-center justify-between">
+                        <span class="text-xs font-bold text-blue-800 dark:text-blue-300">මුළු කිලෝමීටර් ගණන:</span>
+                        <span id="live-km-display" class="text-xl font-extrabold text-blue-600 dark:text-blue-400">0.0 km</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> මීටර සටහන සුරකින්න
+                    </button>
+                </form>
+            </div>
+
+            <!-- Mileage History -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">මීටර සටහන් ඉතිහාසය</h3>
+                <div id="meter-list-container" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- TAB 4: EXPENSES / ඉන්ධන සහ වාහන නඩත්තු     -->
+        <!-- ========================================== -->
+        <section id="tab-expenses" class="hidden space-y-4 animate-fade-in">
+            
+            <!-- Expense Type Sub-Toggle -->
+            <div class="grid grid-cols-2 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <button type="button" onclick="switchExpenseSubTab('fuel')" id="subtab-fuel" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 shadow-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-gas-pump"></i> ඉන්ධන (Fuel)
+                </button>
+                <button type="button" onclick="switchExpenseSubTab('maintenance')" id="subtab-maint" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-400 flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-wrench"></i> වාහන නඩත්තු
+                </button>
+            </div>
+
+            <!-- SUB-FORM A: FUEL / ඉන්ධන -->
+            <div id="form-wrapper-fuel" class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-gas-pump text-amber-500"></i> ඉන්ධන වියදම් සටහන් කරන්න
+                </h2>
+                <form id="fuel-form" onsubmit="addFuelLog(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">දිනය</label>
+                        <input type="date" id="fuel-date" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">ඉන්ධන ප්‍රමාණය (ලීටර්)</label>
+                            <input type="number" id="fuel-liters" step="0.01" min="0.1" required oninput="calculateFuelUnitPrice()" placeholder="උදා: 5.5" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-base font-extrabold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">මුළු මුදල (රු.)</label>
+                            <input type="number" id="fuel-cost" step="0.01" min="1" required oninput="calculateFuelUnitPrice()" placeholder="උදා: 1850" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-base font-extrabold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Per Liter Cost Preview -->
+                    <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                        <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">ලීටරයක මිල:</span>
+                        <span id="fuel-unit-price" class="text-sm font-extrabold text-amber-700 dark:text-amber-400">රු. 0.00 / L</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> ඉන්ධන වියදම සුරකින්න
+                    </button>
+                </form>
+            </div>
+
+            <!-- SUB-FORM B: MAINTENANCE / වාහන නඩත්තු -->
+            <div id="form-wrapper-maint" class="hidden bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-wrench text-rose-500"></i> වාහන නඩත්තු වියදම්
+                </h2>
+                <form id="maint-form" onsubmit="addMaintenanceLog(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">දිනය</label>
+                        <input type="date" id="maint-date" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">නඩත්තු කාරණය</label>
+                        <input type="text" id="maint-reason" required placeholder="උදා: එන්ජින් ඔයිල් මාරු කිරීම" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 outline-none">
+                        
+                        <!-- Quick Suggestion Chips -->
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <button type="button" onclick="setMaintReason('එන්ජින් ඔයිල් මාරුව')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-950 transition">ඔයිල් මාරුව</button>
+                            <button type="button" onclick="setMaintReason('සම්පූර්ණ සර්විස් (Full Service)')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-950 transition">Full Service</button>
+                            <button type="button" onclick="setMaintReason('ටයර් මාරුව / පැච්')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-950 transition">ටයර් / පැච්</button>
+                            <button type="button" onclick="setMaintReason('බ්‍රේක් පෑඩ් (Brake Pads)')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-950 transition">බ්‍රේක් පෑඩ්</button>
+                            <button type="button" onclick="setMaintReason('වාහන සේදීම (Body Wash)')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-950 transition">Body Wash</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">වියදම් වූ මුදල (රු.)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">රු.</span>
+                            <input type="number" id="maint-cost" step="0.01" min="1" required placeholder="උදා: 4500" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-11 pr-4 py-3 text-lg font-extrabold text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-extrabold text-sm shadow-md shadow-rose-600/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> නඩත්තු වියදම සුරකින්න
+                    </button>
+                </form>
+            </div>
+
+            <!-- Combined Expense History -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">වියදම් ඉතිහාසය</h3>
+                    <select id="expense-filter" onchange="renderExpensesList()" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-slate-700 dark:text-slate-300 outline-none">
+                        <option value="all">සියලුම වියදම්</option>
+                        <option value="fuel">ඉන්ධන පමණක්</option>
+                        <option value="maintenance">නඩත්තු පමණක්</option>
+                    </select>
+                </div>
+                <div id="expenses-list-container" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAVIGATION BAR (4 TABS)             -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-emerald-600 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/50 transition">
+                <i class="fa-solid fa-chart-pie text-lg mb-0.5"></i>
+                <span class="text-[11px] font-extrabold">සාරාංශය</span>
+            </button>
+
+            <button onclick="switchTab('rides')" id="nav-rides" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i class="fa-solid fa-taxi text-lg mb-0.5"></i>
+                <span class="text-[11px] font-bold">හයර්</span>
+            </button>
+
+            <button onclick="switchTab('meter')" id="nav-meter" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i class="fa-solid fa-gauge-high text-lg mb-0.5"></i>
+                <span class="text-[11px] font-bold">මීටරය</span>
+            </button>
+
+            <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i class="fa-solid fa-gas-pump text-lg mb-0.5"></i>
+                <span class="text-[11px] font-bold">වියදම්</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- SETTINGS & DATA BACKUP MODAL               -->
+    <!-- ========================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-database text-emerald-500"></i> දත්ත කළමනාකරණය (Backup)
+                </h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                ඔබේ සියලුම දත්ත ඔබගේ දුරකථනයේම ආරක්ෂිතව ගබඩා වේ. අවශ්‍ය නම් දත්ත බාගත (Export) කර තබා ගැනීමට හෝ පරීක්ෂා කිරීම සඳහා නියැදි දත්ත ඇතුළත් කිරීමට පහත බොත්තම් භාවිතා කරන්න.
+            </p>
+
+            <div class="space-y-2.5">
+                <!-- Load Sample Data -->
+                <button onclick="loadSampleData()" class="w-full py-3 px-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-between active:scale-[0.99] transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-wand-magic-sparkles text-base"></i> නියැදි දත්ත ඇතුළත් කරන්න</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+                <!-- Export CSV -->
+                <button onclick="exportToCSV()" class="w-full py-3 px-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-between active:scale-[0.99] transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-csv text-base"></i> Excel / CSV ලෙස බාගත කරන්න</span>
+                    <i class="fa-solid fa-download"></i>
+                </button>
+
+                <!-- Export JSON Backup -->
+                <button onclick="exportToJSON()" class="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-between active:scale-[0.99] transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-code text-base"></i> සම්පූර්ණ Backup (JSON)</span>
+                    <i class="fa-solid fa-download"></i>
+                </button>
+
+                <!-- Clear All Data (Two-step confirmation without alert/confirm) -->
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <button id="btn-clear-trigger" onclick="showClearConfirm()" class="w-full py-3 px-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-trash-can"></i> සියලුම දත්ත මකා දමන්න
+                    </button>
+                    <div id="clear-confirm-box" class="hidden bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 p-3 rounded-2xl space-y-2">
+                        <p class="text-xs font-bold text-rose-700 dark:text-rose-300 text-center">ඔබට විශ්වාසද? සියලු දත්ත සදහටම මැකී යනු ඇත!</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="hideClearConfirm()" class="py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">අවලංගු කරන්න</button>
+                            <button onclick="clearAllData()" class="py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">ඔව්, මකන්න</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal (No browser confirm()) -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-4 animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 mx-auto flex items-center justify-center text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h4 class="text-base font-extrabold text-slate-900 dark:text-white">සටහන මකා දමන්නද?</h4>
+                <p id="delete-modal-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">මෙම සටහන නැවත ලබාගත නොහැක.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="closeDeleteModal()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">එපා</button>
+                <button id="confirm-delete-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-md shadow-rose-600/20">මකන්න</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & STORAGE INITIALIZATION
+        // ==========================================
+        const STORAGE_KEY = 'sl_rider_tracker_v1';
+        let appData = {
+            rides: [],       // { id, date, platform, amount, note, createdAt }
+            meterLogs: [],   // { id, date, start, end, totalKm, createdAt }
+            fuelLogs: [],    // { id, date, liters, cost, createdAt }
+            maintLogs: []    // { id, date, reason, cost, createdAt }
+        };
+
+        let currentDashboardPeriod = 'daily'; // 'daily' | 'weekly' | 'monthly'
+        let pendingDeleteAction = null;
+
+        // Get Local Today Date String YYYY-MM-DD
+        function getTodayStr() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        // Format Currency in Sri Lankan Rupees
+        function formatRs(amount) {
+            const num = Number(amount) || 0;
+            return 'රු. ' + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        // Load Data from localStorage
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appData = {
+                        rides: Array.isArray(parsed.rides) ? parsed.rides : [],
+                        meterLogs: Array.isArray(parsed.meterLogs) ? parsed.meterLogs : [],
+                        fuelLogs: Array.isArray(parsed.fuelLogs) ? parsed.fuelLogs : [],
+                        maintLogs: Array.isArray(parsed.maintLogs) ? parsed.maintLogs : []
+                    };
+                }
+            } catch (e) {
+                console.error("Failed to load data:", e);
+            }
+        }
+
+        // Save Data to localStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('දත්ත සුරැකීමේ දෝෂයක් ඇතිවිය!', 'error');
+            }
+        }
+
+        // ==========================================
+        // UI NAVIGATION & THEME
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('sl_rider_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400 text-base';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('sl_rider_theme', 'light');
+                icon.className = 'fa-solid fa-moon text-base';
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('sl_rider_theme', 'dark');
+                icon.className = 'fa-solid fa-sun text-amber-400 text-base';
+            }
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['dashboard', 'rides', 'meter', 'expenses'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    nav.className = 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-emerald-600 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/50 transition';
+                    nav.querySelector('span').classList.replace('font-bold', 'font-extrabold');
+                } else {
+                    sec.classList.add('hidden');
+                    nav.className = 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+                    nav.querySelector('span').classList.replace('font-extrabold', 'font-bold');
+                }
+            });
+
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'rides') renderRidesList();
+            if (tabName === 'meter') { prefillStartOdometer(); renderMeterList(); }
+            if (tabName === 'expenses') renderExpensesList();
+        }
+
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = message;
+            if (type === 'error') {
+                iconEl.className = 'fa-solid fa-circle-exclamation text-rose-400 text-lg';
+            } else {
+                iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2600);
+        }
+
+        // ==========================================
+        // TAB 1: DASHBOARD LOGIC & FILTERING
+        // ==========================================
+        function setDashboardPeriod(period) {
+            currentDashboardPeriod = period;
+            ['daily', 'weekly', 'monthly'].forEach(p => {
+                const btn = document.getElementById(`period-${p}`);
+                if (p === period) {
+                    btn.className = 'period-btn py-2 px-3 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+                } else {
+                    btn.className = 'period-btn py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400';
+                }
+            });
+
+            const labelMap = {
+                daily: 'තෝරාගත් දිනය:',
+                weekly: 'සතියට අදාළ දිනය (දින 7):',
+                monthly: 'මාසයට අදාළ දිනය:'
+            };
+            document.getElementById('period-label').textContent = labelMap[period];
+            renderDashboard();
+        }
+
+        function isDateInPeriod(itemDateStr, refDateStr, period) {
+            if (!itemDateStr || !refDateStr) return false;
+            if (period === 'daily') {
+                return itemDateStr === refDateStr;
+            }
+            if (period === 'monthly') {
+                return itemDateStr.slice(0, 7) === refDateStr.slice(0, 7);
+            }
+            if (period === 'weekly') {
+                // Monday to Sunday week containing refDateStr
+                const ref = new Date(refDateStr + 'T00:00:00');
+                const day = ref.getDay(); // 0 (Sun) to 6 (Sat)
+                const diffToMonday = day === 0 ? -6 : 1 - day;
+                const monday = new Date(ref);
+                monday.setDate(ref.getDate() + diffToMonday);
+                const sunday = new Date(monday);
+                sunday.setDate(monday.getDate() + 6);
+
+                const itemDate = new Date(itemDateStr + 'T00:00:00');
+                return itemDate >= monday && itemDate <= sunday;
+            }
+            return false;
+        }
+
+        function renderDashboard() {
+            const refDate = document.getElementById('dashboard-date').value || getTodayStr();
+
+            const filteredRides = appData.rides.filter(r => isDateInPeriod(r.date, refDate, currentDashboardPeriod));
+            const filteredMeters = appData.meterLogs.filter(m => isDateInPeriod(m.date, refDate, currentDashboardPeriod));
+            const filteredFuel = appData.fuelLogs.filter(f => isDateInPeriod(f.date, refDate, currentDashboardPeriod));
+            const filteredMaint = appData.maintLogs.filter(m => isDateInPeriod(m.date, refDate, currentDashboardPeriod));
+
+            // Totals
+            const totalIncome = filteredRides.reduce((sum, r) => sum + Number(r.amount), 0);
+            const totalFuel = filteredFuel.reduce((sum, f) => sum + Number(f.cost), 0);
+            const totalLiters = filteredFuel.reduce((sum, f) => sum + Number(f.liters), 0);
+            const totalMaint = filteredMaint.reduce((sum, m) => sum + Number(m.cost), 0);
+            const totalExpense = totalFuel + totalMaint;
+            const netProfit = totalIncome - totalExpense;
+            const totalKm = filteredMeters.reduce((sum, m) => sum + Number(m.totalKm), 0);
+
+            // Update Hero & Stat Cards
+            const profitEl = document.getElementById('stat-profit');
+            const badgeEl = document.getElementById('profit-badge');
+            profitEl.textContent = formatRs(netProfit);
+
+            if (netProfit >= 0) {
+                profitEl.className = 'text-3xl font-extrabold mt-1 tracking-tight text-emerald-400';
+                badgeEl.textContent = 'ලාභදායීයි';
+                badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            } else {
+                profitEl.className = 'text-3xl font-extrabold mt-1 tracking-tight text-rose-400';
+                badgeEl.textContent = 'වියදම වැඩියි';
+                badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+            }
+
+            document.getElementById('stat-income').textContent = formatRs(totalIncome);
+            document.getElementById('stat-expense').textContent = formatRs(totalExpense);
+            document.getElementById('stat-km').innerHTML = `${totalKm.toFixed(1)} <span class="text-xs font-medium text-slate-400">km</span>`;
+            document.getElementById('stat-hires').innerHTML = `${filteredRides.length} <span class="text-xs font-medium text-slate-400">හයර්</span>`;
+            document.getElementById('stat-fuel').textContent = formatRs(totalFuel);
+            document.getElementById('stat-liters').textContent = `ලීටර් ${totalLiters.toFixed(2)}`;
+            document.getElementById('stat-maint').textContent = formatRs(totalMaint);
+            document.getElementById('stat-maint-count').textContent = `වාර ${filteredMaint.length}`;
+
+            // Platform Breakdown
+            const pickmeRides = filteredRides.filter(r => r.platform === 'PickMe');
+            const uberRides = filteredRides.filter(r => r.platform === 'Uber');
+            const pickmeIncome = pickmeRides.reduce((s, r) => s + Number(r.amount), 0);
+            const uberIncome = uberRides.reduce((s, r) => s + Number(r.amount), 0);
+
+            document.getElementById('pickme-count').textContent = `${pickmeRides.length} හයර්`;
+            document.getElementById('pickme-income').textContent = formatRs(pickmeIncome);
+            document.getElementById('uber-count').textContent = `${uberRides.length} හයර්`;
+            document.getElementById('uber-income').textContent = formatRs(uberIncome);
+
+            const pickmePct = totalIncome > 0 ? (pickmeIncome / totalIncome) * 100 : 0;
+            const uberPct = totalIncome > 0 ? (uberIncome / totalIncome) * 100 : 0;
+            document.getElementById('pickme-bar').style.width = `${pickmePct}%`;
+            document.getElementById('uber-bar').style.width = `${uberPct}%`;
+
+            // Combined Recent Transactions for the Period
+            const combined = [
+                ...filteredRides.map(r => ({ ...r, txType: 'ride', sortTime: r.createdAt || 0 })),
+                ...filteredFuel.map(f => ({ ...f, txType: 'fuel', sortTime: f.createdAt || 0 })),
+                ...filteredMaint.map(m => ({ ...m, txType: 'maint', sortTime: m.createdAt || 0 }))
+            ].sort((a, b) => b.date.localeCompare(a.date) || b.sortTime - a.sortTime);
+
+            document.getElementById('recent-count-badge').textContent = combined.length;
+            const listEl = document.getElementById('recent-transactions-list');
+
+            if (combined.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-6 text-slate-400 dark:text-slate-500">
+                        <i class="fa-regular fa-folder-open text-2xl mb-1.5"></i>
+                        <p class="text-xs font-medium">මෙම කාලසීමාව තුළ සටහන් කිසිවක් නොමැත.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = combined.slice(0, 15).map(item => {
+                if (item.txType === 'ride') {
+                    const isPickMe = item.platform === 'PickMe';
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl ${isPickMe ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'} flex items-center justify-center font-extrabold text-xs shrink-0">
+                                    ${isPickMe ? 'PM' : 'UB'}
+                                </div>
+                                <div class="truncate">
+                                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${item.platform} හයර් ${item.note ? '• ' + escapeHtml(item.note) : ''}</p>
+                                    <p class="text-[11px] text-slate-400">${item.date}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">+${formatRs(item.amount)}</span>
+                                <button onclick="promptDelete('ride', '${item.id}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (item.txType === 'fuel') {
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-gas-pump text-xs"></i>
+                                </div>
+                                <div class="truncate">
+                                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">ඉන්ධන (${item.liters} L)</p>
+                                    <p class="text-[11px] text-slate-400">${item.date}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">-${formatRs(item.cost)}</span>
+                                <button onclick="promptDelete('fuel', '${item.id}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-wrench text-xs"></i>
+                                </div>
+                                <div class="truncate">
+                                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.reason)}</p>
+                                    <p class="text-[11px] text-slate-400">${item.date}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">-${formatRs(item.cost)}</span>
+                                <button onclick="promptDelete('maint', '${item.id}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        // ==========================================
+        // TAB 2: RIDES / හයර් LOGIC
+        // ==========================================
+        function selectRidePlatform(platform) {
+            document.getElementById('ride-platform').value = platform;
+            const pmBtn = document.getElementById('btn-platform-pickme');
+            const ubBtn = document.getElementById('btn-platform-uber');
+
+            if (platform === 'PickMe') {
+                pmBtn.className = 'py-3 px-4 rounded-xl font-extrabold text-sm border-2 border-amber-500 bg-amber-500 text-slate-950 shadow-sm flex items-center justify-center gap-2 transition';
+                pmBtn.innerHTML = '<i class="fa-solid fa-check-circle"></i> PickMe';
+                ubBtn.className = 'py-3 px-4 rounded-xl font-extrabold text-sm border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2 transition';
+                ubBtn.innerHTML = '<i class="fa-regular fa-circle"></i> Uber';
+            } else {
+                ubBtn.className = 'py-3 px-4 rounded-xl font-extrabold text-sm border-2 border-emerald-600 bg-emerald-600 text-white shadow-sm flex items-center justify-center gap-2 transition';
+                ubBtn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Uber';
+                pmBtn.className = 'py-3 px-4 rounded-xl font-extrabold text-sm border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2 transition';
+                pmBtn.innerHTML = '<i class="fa-regular fa-circle"></i> PickMe';
+            }
+        }
+
+        function addRide(e) {
+            e.preventDefault();
+            const date = document.getElementById('ride-date').value;
+            const platform = document.getElementById('ride-platform').value;
+            const amount = parseFloat(document.getElementById('ride-amount').value);
+            const note = document.getElementById('ride-note').value.trim();
+
+            if (!date || isNaN(amount) || amount <= 0) {
+                showToast('කරුණාකර නිවැරදි මුදලක් ඇතුළත් කරන්න.', 'error');
+                return;
+            }
+
+            appData.rides.unshift({
+                id: 'ride_' + Date.now(),
+                date,
+                platform,
+                amount,
+                note,
+                createdAt: Date.now()
+            });
+
+            saveData();
+            document.getElementById('ride-amount').value = '';
+            document.getElementById('ride-note').value = '';
+            renderRidesList();
+            showToast(`${platform} හයර් එක (${formatRs(amount)}) සටහන් විය!`);
+        }
+
+        function renderRidesList() {
+            const selectedDate = document.getElementById('ride-date').value || getTodayStr();
+            const dayRides = appData.rides.filter(r => r.date === selectedDate);
+            const totalDayIncome = dayRides.reduce((sum, r) => sum + Number(r.amount), 0);
+
+            document.getElementById('rides-list-summary').textContent = `හයර් ${dayRides.length} • මුළු ආදායම: ${formatRs(totalDayIncome)}`;
+            const container = document.getElementById('rides-list-container');
+
+            if (dayRides.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 text-slate-400">
+                        <p class="text-xs">මෙම දිනයට හයර් කිසිවක් සටහන් කර නොමැත.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = dayRides.map((r, idx) => {
+                const isPickMe = r.platform === 'PickMe';
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${isPickMe ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 dark:bg-emerald-600 text-white'} shrink-0">
+                                ${r.platform}
+                            </span>
+                            <div class="truncate">
+                                <p class="text-sm font-extrabold text-slate-900 dark:text-white">${formatRs(r.amount)}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${r.note ? escapeHtml(r.note) : 'හයර් #' + (dayRides.length - idx)}</p>
+                            </div>
+                        </div>
+                        <button onclick="promptDelete('ride', '${r.id}')" class="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // TAB 3: ODOMETER / මීටරය LOGIC
+        // ==========================================
+        function prefillStartOdometer() {
+            const startInput = document.getElementById('meter-start');
+            if (!startInput.value && appData.meterLogs.length > 0) {
+                // Sort logs by date/creation descending and suggest last end reading
+                const sorted = [...appData.meterLogs].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+                startInput.value = sorted[0].end;
+            }
+            calculateLiveKm();
+        }
+
+        function calculateLiveKm() {
+            const start = parseFloat(document.getElementById('meter-start').value);
+            const end = parseFloat(document.getElementById('meter-end').value);
+            const display = document.getElementById('live-km-display');
+
+            if (!isNaN(start) && !isNaN(end) && end >= start) {
+                const diff = end - start;
+                display.textContent = `${diff.toFixed(1)} km`;
+                display.className = 'text-xl font-extrabold text-blue-600 dark:text-blue-400';
+            } else if (!isNaN(start) && !isNaN(end) && end < start) {
+                display.textContent = 'වැරදි අගයක්!';
+                display.className = 'text-base font-extrabold text-rose-500';
+            } else {
+                display.textContent = '0.0 km';
+                display.className = 'text-xl font-extrabold text-blue-600 dark:text-blue-400';
+            }
+        }
+
+        function addMeterLog(e) {
+            e.preventDefault();
+            const date = document.getElementById('meter-date').value;
+            const start = parseFloat(document.getElementById('meter-start').value);
+            const end = parseFloat(document.getElementById('meter-end').value);
+
+            if (!date || isNaN(start) || isNaN(end)) {
+                showToast('කරුණාකර මීටර අගයන් නිවැරදිව ඇතුළත් කරන්න.', 'error');
+                return;
+            }
+            if (end < start) {
+                showToast('අවසාන මීටරය ආරම්භක මීටරයට වඩා වැඩි විය යුතුය!', 'error');
+                return;
+            }
+
+            const totalKm = parseFloat((end - start).toFixed(2));
+
+            appData.meterLogs.unshift({
+                id: 'meter_' + Date.now(),
+                date,
+                start,
+                end,
+                totalKm,
+                createdAt: Date.now()
+            });
+
+            saveData();
+            document.getElementById('meter-start').value = end;
+            document.getElementById('meter-end').value = '';
+            calculateLiveKm();
+            renderMeterList();
+            showToast(`මුළු දුර ${totalKm} km ලෙස සටහන් විය!`);
+        }
+
+        function renderMeterList() {
+            const container = document.getElementById('meter-list-container');
+            const sorted = [...appData.meterLogs].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+            if (sorted.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">මීටර සටහන් කිසිවක් නොමැත.</p>`;
+                return;
+            }
+
+            container.innerHTML = sorted.map(m => `
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${m.date}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-extrabold">${m.totalKm} km</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1">
+                            ආරම්භය: <span class="font-bold">${m.start}</span> → අවසානය: <span class="font-bold">${m.end}</span>
+                        </p>
+                    </div>
+                    <button onclick="promptDelete('meter', '${m.id}')" class="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 flex items-center justify-center transition">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // TAB 4: FUEL & MAINTENANCE LOGIC
+        // ==========================================
+        function switchExpenseSubTab(sub) {
+            const fuelTab = document.getElementById('subtab-fuel');
+            const maintTab = document.getElementById('subtab-maint');
+            const fuelForm = document.getElementById('form-wrapper-fuel');
+            const maintForm = document.getElementById('form-wrapper-maint');
+
+            if (sub === 'fuel') {
+                fuelTab.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 shadow-sm flex items-center justify-center gap-2 transition';
+                maintTab.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-400 flex items-center justify-center gap-2 transition';
+                fuelForm.classList.remove('hidden');
+                maintForm.classList.add('hidden');
+            } else {
+                maintTab.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-rose-600 text-white shadow-sm flex items-center justify-center gap-2 transition';
+                fuelTab.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-400 flex items-center justify-center gap-2 transition';
+                maintForm.classList.remove('hidden');
+                fuelForm.classList.add('hidden');
+            }
+        }
+
+        function calculateFuelUnitPrice() {
+            const liters = parseFloat(document.getElementById('fuel-liters').value);
+            const cost = parseFloat(document.getElementById('fuel-cost').value);
+            const label = document.getElementById('fuel-unit-price');
+
+            if (!isNaN(liters) && liters > 0 && !isNaN(cost) && cost > 0) {
+                const perLiter = cost / liters;
+                label.textContent = `රු. ${perLiter.toFixed(2)} / L`;
+            } else {
+                label.textContent = 'රු. 0.00 / L';
+            }
+        }
+
+        function addFuelLog(e) {
+            e.preventDefault();
+            const date = document.getElementById('fuel-date').value;
+            const liters = parseFloat(document.getElementById('fuel-liters').value);
+            const cost = parseFloat(document.getElementById('fuel-cost').value);
+
+            if (!date || isNaN(liters) || liters <= 0 || isNaN(cost) || cost <= 0) {
+                showToast('කරුණාකර ඉන්ධන ප්‍රමාණය සහ මුදල නිවැරදිව ඇතුළත් කරන්න.', 'error');
+                return;
+            }
+
+            appData.fuelLogs.unshift({
+                id: 'fuel_' + Date.now(),
+                date,
+                liters,
+                cost,
+                createdAt: Date.now()
+            });
+
+            saveData();
+            document.getElementById('fuel-liters').value = '';
+            document.getElementById('fuel-cost').value = '';
+            calculateFuelUnitPrice();
+            renderExpensesList();
+            showToast(`ඉන්ධන (${liters}L - ${formatRs(cost)}) සටහන් විය!`);
+        }
+
+        function setMaintReason(text) {
+            document.getElementById('maint-reason').value = text;
+        }
+
+        function addMaintenanceLog(e) {
+            e.preventDefault();
+            const date = document.getElementById('maint-date').value;
+            const reason = document.getElementById('maint-reason').value.trim();
+            const cost = parseFloat(document.getElementById('maint-cost').value);
+
+            if (!date || !reason || isNaN(cost) || cost <= 0) {
+                showToast('කරුණාකර නඩත්තු විස්තර සහ මුදල නිවැරදිව ඇතුළත් කරන්න.', 'error');
+                return;
+            }
+
+            appData.maintLogs.unshift({
+                id: 'maint_' + Date.now(),
+                date,
+                reason,
+                cost,
+                createdAt: Date.now()
+            });
+
+            saveData();
+            document.getElementById('maint-reason').value = '';
+            document.getElementById('maint-cost').value = '';
+            renderExpensesList();
+            showToast(`නඩත්තු වියදම (${formatRs(cost)}) සටහන් විය!`);
+        }
+
+        function renderExpensesList() {
+            const filter = document.getElementById('expense-filter').value;
+            const container = document.getElementById('expenses-list-container');
+
+            let list = [];
+            if (filter === 'all' || filter === 'fuel') {
+                list.push(...appData.fuelLogs.map(f => ({ ...f, expType: 'fuel' })));
+            }
+            if (filter === 'all' || filter === 'maintenance') {
+                list.push(...appData.maintLogs.map(m => ({ ...m, expType: 'maint' })));
+            }
+
+            list.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">වියදම් සටහන් කිසිවක් නොමැත.</p>`;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                if (item.expType === 'fuel') {
+                    const rate = item.liters > 0 ? (item.cost / item.liters).toFixed(0) : 0;
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-gas-pump text-xs"></i>
+                                </div>
+                                <div class="truncate">
+                                    <p class="text-xs font-bold text-slate-900 dark:text-white">ඉන්ධන • ${item.liters} L <span class="text-[10px] font-normal text-slate-400">(රු.${rate}/L)</span></p>
+                                    <p class="text-[11px] text-slate-400">${item.date}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">${formatRs(item.cost)}</span>
+                                <button onclick="promptDelete('fuel', '${item.id}')" class="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 flex items-center justify-center">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-wrench text-xs"></i>
+                                </div>
+                                <div class="truncate">
+                                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.reason)}</p>
+                                    <p class="text-[11px] text-slate-400">${item.date}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">${formatRs(item.cost)}</span>
+                                <button onclick="promptDelete('maint', '${item.id}')" class="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 flex items-center justify-center">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        // ==========================================
+        // DELETE CONFIRMATION MODAL
+        // ==========================================
+        function promptDelete(type, id) {
+            pendingDeleteAction = { type, id };
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteAction = null;
+            document.getElementById('delete-modal').classList.add('hidden');
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (!pendingDeleteAction) return;
+            const { type, id } = pendingDeleteAction;
+
+            if (type === 'ride') appData.rides = appData.rides.filter(x => x.id !== id);
+            if (type === 'meter') appData.meterLogs = appData.meterLogs.filter(x => x.id !== id);
+            if (type === 'fuel') appData.fuelLogs = appData.fuelLogs.filter(x => x.id !== id);
+            if (type === 'maint') appData.maintLogs = appData.maintLogs.filter(x => x.id !== id);
+
+            saveData();
+            closeDeleteModal();
+            renderDashboard();
+            renderRidesList();
+            renderMeterList();
+            renderExpensesList();
+            showToast('සටහන මකා දමන ලදී.');
+        });
+
+        // ==========================================
+        // SETTINGS, SAMPLE DATA & EXPORT
+        // ==========================================
+        function openSettingsModal() {
+            hideClearConfirm();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function showClearConfirm() {
+            document.getElementById('btn-clear-trigger').classList.add('hidden');
+            document.getElementById('clear-confirm-box').classList.remove('hidden');
+        }
+
+        function hideClearConfirm() {
+            document.getElementById('btn-clear-trigger').classList.remove('hidden');
+            document.getElementById('clear-confirm-box').classList.add('hidden');
+        }
+
+        function clearAllData() {
+            appData = { rides: [], meterLogs: [], fuelLogs: [], maintLogs: [] };
+            saveData();
+            closeSettingsModal();
+            renderDashboard();
+            renderRidesList();
+            renderMeterList();
+            renderExpensesList();
+            showToast('සියලුම දත්ත මකා දමන ලදී.');
+        }
+
+        function loadSampleData() {
+            const today = getTodayStr();
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            const yesterday = d.toISOString().split('T')[0];
+
+            appData.rides.unshift(
+                { id: 's_r1_' + Date.now(), date: today, platform: 'PickMe', amount: 850, note: 'මහරගම - කොටුව', createdAt: Date.now() - 4000 },
+                { id: 's_r2_' + Date.now(), date: today, platform: 'Uber', amount: 1250, note: 'කොල්ලුපිටිය - බත්තරමුල්ල', createdAt: Date.now() - 3000 },
+                { id: 's_r3_' + Date.now(), date: today, platform: 'PickMe', amount: 620, note: 'නුගේගොඩ - දෙහිවල', createdAt: Date.now() - 2000 },
+                { id: 's_r4_' + Date.now(), date: today, platform: 'Uber', amount: 1480, note: 'Airport Drop', createdAt: Date.now() - 1000 },
+                { id: 's_r5_' + Date.now(), date: yesterday, platform: 'PickMe', amount: 3400, note: 'දවසේ හයර් එකතුව', createdAt: Date.now() - 50000 }
+            );
+
+            appData.meterLogs.unshift(
+                { id: 's_m1_' + Date.now(), date: today, start: 54120, end: 54235, totalKm: 115, createdAt: Date.now() - 1500 },
+                { id: 's_m2_' + Date.now(), date: yesterday, start: 53990, end: 54120, totalKm: 130, createdAt: Date.now() - 50000 }
+            );
+
+            appData.fuelLogs.unshift(
+                { id: 's_f1_' + Date.now(), date: today, liters: 4.5, cost: 1500, createdAt: Date.now() - 1200 }
+            );
+
+            appData.maintLogs.unshift(
+                { id: 's_mn1_' + Date.now(), date: yesterday, reason: 'වාහන සේදීම (Body Wash)', cost: 800, createdAt: Date.now() - 45000 }
+            );
+
+            saveData();
+            closeSettingsModal();
+            switchTab('dashboard');
+            showToast('නියැදි දත්ත සාර්ථකව ඇතුළත් විය!');
+        }
+
+        function exportToJSON() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rider-backup-${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup ගොනුව බාගත විය!');
+        }
+
+        function exportToCSV() {
+            let csv = '\uFEFF'; // UTF-8 BOM for Sinhala Excel support
+            csv += 'වර්ගය (Type),දිනය (Date),විස්තරය (Details),ප්‍රමාණය/මීටර (Qty/Km),මුදල රු. (Amount Rs)\n';
+
+            appData.rides.forEach(r => {
+                csv += `හයර් ආදායම,${r.date},"${r.platform} - ${(r.note || '').replace(/"/g, '""')}",1,${r.amount}\n`;
+            });
+            appData.meterLogs.forEach(m => {
+                csv += `මීටර සටහන,${m.date},"${m.start} km සිට ${m.end} km දක්වා",${m.totalKm} km,0\n`;
+            });
+            appData.fuelLogs.forEach(f => {
+                csv += `ඉන්ධන වියදම,${f.date},"ඉන්ධන ලීටර් ${f.liters}",${f.liters} L,-${f.cost}\n`;
+            });
+            appData.maintLogs.forEach(m => {
+                csv += `නඩත්තු වියදම,${m.date},"${m.reason.replace(/"/g, '""')}",1,-${m.cost}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rider-accounts-${getTodayStr()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV වාර්තාව බාගත විය!');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // ==========================================
+        // BOOTSTRAP APP ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadData();
+
+            const today = getTodayStr();
+            document.getElementById('dashboard-date').value = today;
+            document.getElementById('ride-date').value = today;
+            document.getElementById('meter-date').value = today;
+            document.getElementById('fuel-date').value = today;
+            document.getElementById('maint-date').value = today;
+
+            renderDashboard();
+        });
+    </script>
+</body>
+</html>
